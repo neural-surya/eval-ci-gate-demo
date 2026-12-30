@@ -58,7 +58,7 @@ gh pr checks --watch
 gh pr merge --merge
 ```
 
-**Expect:** `Token budget exceeded!` for each request, and the merge is refused. Check the other steps too: did quality change?
+**Expect:** `Token budget exceeded!` for each request, and the merge is refused. The drift step is skipped, because the workflow stops at the first failure.
 
 ## Exercise 3: Fix it
 

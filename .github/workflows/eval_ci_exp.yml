@@ -70,7 +70,7 @@ jobs:
 
       # Runs on every pull request, whatever changed. Calls OpenAI and records traces in Langfuse.
       - name: Token budget (real ShopBot requests)
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        if: github.event_name == 'pull_request'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
@@ -82,7 +82,7 @@ jobs:
           python module-7f/02-observability/token_budget.py
 
       - name: Quality drift (ShopBot answers against the baseline)
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        if: github.event_name == 'pull_request'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
@@ -96,7 +96,7 @@ jobs:
 
       # Only when the repo had no baseline: download it from the run and commit it
       - name: Keep a newly recorded baseline
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: drift-baseline
