@@ -1,0 +1,76 @@
+name: Eval CI Experiment
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "module-7f/01-cicd/exp/**"
+  # No paths filter here, so the check reports on every pull request
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality-gate:
+    name: Quality Gate (alpha / beta)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history, so we can see which files changed
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pytest
+        run: pip install pytest
+
+      - name: Choose which tests to run
+        id: select
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          selected=()
+          # Latest commit on the branch being pushed or merged
+          COMMIT_MESSAGE=$(git log -1 --format=%B)
+          # Files changed by this push or pull request
+          changed=$(git diff --name-only "$BASE...HEAD")
+
+          # Pull requests that leave exp/ alone have nothing to test
+          if ! grep -q "^module-7f/01-cicd/exp/" <<< "$changed"; then
+            echo "No experiment files changed, nothing to run"
+            exit 0
+          fi
+
+          # 1. Keywords in the commit message decide
+          for category in alpha beta; do
+            if grep -qiw "$category" <<< "$COMMIT_MESSAGE"; then
+              selected+=("$category")
+            fi
+          done
+          reason="commit message"
+
+          # 2. No keyword: decide from the experiment file that changed
+          if [ ${#selected[@]} -eq 0 ]; then
+            for category in alpha beta; do
+              if grep -qx "module-7f/01-cicd/exp/experiment_${category}.txt" <<< "$changed"; then
+                selected+=("$category")
+              fi
+            done
+            reason="changed file"
+          fi
+
+          marker=$(printf '%s or ' "${selected[@]}")
+          marker=${marker% or }
+          echo "marker=$marker" >> "$GITHUB_OUTPUT"
+          echo "Selected: ${marker:-nothing} (from $reason)"
+
+      - name: Run quality gate
+        if: steps.select.outputs.marker != ''
+        env:
+          MARKER: ${{ steps.select.outputs.marker }}
+        run: |
+          pytest module-7f/01-cicd/quality_gate_exp.py \
+            -m "$MARKER" -v -s --tb=short \
+            -W ignore::pytest.PytestUnknownMarkWarning
