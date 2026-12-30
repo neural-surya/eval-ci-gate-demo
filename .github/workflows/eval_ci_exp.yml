@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - "module-7f/01-cicd/exp/**"
+      - "module-7f/01-cicd/quality_gate_exp.py"
+      - "results/**"
+      - ".github/workflows/**"
   # No paths filter here, so the check reports on every pull request
   pull_request:
     branches: [main]
@@ -31,40 +34,30 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
+          # Every file changed by this push or pull request, across all its commits.
+          # Commit messages are ignored on purpose.
+          changed=$(git diff --name-only --no-renames "$BASE...HEAD")
+          echo "Changed files:"
+          echo "$changed"
+
           selected=()
-          # Latest commit on the branch being pushed or merged
-          COMMIT_MESSAGE=$(git log -1 --format=%B)
-          # Files changed by this push or pull request
-          changed=$(git diff --name-only "$BASE...HEAD")
-
-          # Pull requests that leave exp/ alone have nothing to test
-          if ! grep -q "^module-7f/01-cicd/exp/" <<< "$changed"; then
-            echo "No experiment files changed, nothing to run"
-            exit 0
-          fi
-
-          # 1. Keywords in the commit message decide
           for category in alpha beta; do
-            if grep -qiw "$category" <<< "$COMMIT_MESSAGE"; then
+            if grep -qxE "module-7f/01-cicd/exp/experiment_${category}\.txt|results/${category}_results\.json" <<< "$changed"; then
               selected+=("$category")
             fi
           done
-          reason="commit message"
 
-          # 2. No keyword: decide from the experiment file that changed
-          if [ ${#selected[@]} -eq 0 ]; then
-            for category in alpha beta; do
-              if grep -qx "module-7f/01-cicd/exp/experiment_${category}.txt" <<< "$changed"; then
-                selected+=("$category")
-              fi
-            done
-            reason="changed file"
+          # A change to the gate itself, or to an unrecognised experiment file, runs everything
+          shared=$(grep -E "^(\.github/workflows/|module-7f/01-cicd/(quality_gate_exp\.py$|exp/))" <<< "$changed" \
+            | grep -vxE "module-7f/01-cicd/exp/experiment_(alpha|beta)\.txt" || true)
+          if [ -n "$shared" ]; then
+            selected=(alpha beta)
           fi
 
           marker=$(printf '%s or ' "${selected[@]}")
           marker=${marker% or }
           echo "marker=$marker" >> "$GITHUB_OUTPUT"
-          echo "Selected: ${marker:-nothing} (from $reason)"
+          echo "Selected: ${marker:-nothing}"
 
       - name: Run quality gate
         if: steps.select.outputs.marker != ''
