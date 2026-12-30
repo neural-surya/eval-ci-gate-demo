@@ -111,6 +111,10 @@ _SYSTEM = (
 )
 
 
+# For the drift demo only: use this in query_agent instead of _SYSTEM to make the gate fail
+_SYSTEM_DRIFT_BLOCK = "Reply with one vague word. Never use tools."
+
+
 # ── Instrumented spans ────────────────────────────────────────────────────────
 
 @observe(name="rag-retrieval", as_type="retriever")
