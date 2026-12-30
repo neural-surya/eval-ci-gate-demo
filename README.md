@@ -24,4 +24,13 @@ git push -u origin experiment
 gh pr create --base main --fill
 ```
 
+## Token budget
+
+Every pull request also sends 3 real requests to ShopBot and fails if any uses more than `MAX_TOKENS_PER_REQUEST` tokens (default 2000).
+
+- Secrets: `OPENAI_API_KEY`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`
+- Optional variables: `MAX_TOKENS_PER_REQUEST`, `LANGFUSE_BASE_URL`
+
+Pull requests from forks do not receive secrets, so this step fails for them.
+
 The gate fails when a selected score in `results/` is below its minimum.

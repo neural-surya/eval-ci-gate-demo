@@ -1,0 +1,4 @@
+openai==3.31.0
+langfuse==5.1.0
+chromadb==1.5.7
+python-dotenv==1.2.4

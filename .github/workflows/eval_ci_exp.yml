@@ -67,3 +67,16 @@ jobs:
           pytest module-7f/01-cicd/quality_gate_exp.py \
             -m "$MARKER" -v -s --tb=short \
             -W ignore::pytest.PytestUnknownMarkWarning
+
+      # Runs on every pull request, whatever changed. Calls OpenAI and records traces in Langfuse.
+      - name: Token budget (real ShopBot requests)
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
+          LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
+          LANGFUSE_BASE_URL: ${{ vars.LANGFUSE_BASE_URL || 'https://us.cloud.langfuse.com' }}
+          MAX_TOKENS_PER_REQUEST: ${{ vars.MAX_TOKENS_PER_REQUEST || '2000' }}
+        run: |
+          pip install -r module-7f/02-observability/requirements.txt
+          python module-7f/02-observability/token_budget.py
