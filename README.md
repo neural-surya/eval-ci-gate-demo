@@ -33,4 +33,10 @@ Every pull request also sends 3 real requests to ShopBot and fails if any uses m
 
 Pull requests from forks do not receive secrets, so this step fails for them.
 
+## Quality drift
+
+Every pull request also asks ShopBot 5 fixed questions and fails if the average judge score drops more than `DRIFT_THRESHOLD` (default 0.15) below `module-7f/02-observability/drift_baseline.json`.
+
+To record a new baseline, run `python module-7f/02-observability/record_baseline.py` with your keys set, then commit the file through a pull request. If the file is missing, CI records one, passes, and uploads it as an artifact.
+
 The gate fails when a selected score in `results/` is below its minimum.

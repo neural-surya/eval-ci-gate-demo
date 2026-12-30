@@ -80,3 +80,25 @@ jobs:
         run: |
           pip install -r module-7f/02-observability/requirements.txt
           python module-7f/02-observability/token_budget.py
+
+      - name: Quality drift (ShopBot answers against the baseline)
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
+          LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
+          LANGFUSE_BASE_URL: ${{ vars.LANGFUSE_BASE_URL || 'https://us.cloud.langfuse.com' }}
+          DRIFT_THRESHOLD: ${{ vars.DRIFT_THRESHOLD || '0.15' }}
+          DEEPEVAL_TELEMETRY_OPT_OUT: "YES"
+        run: |
+          pip install -r module-7f/02-observability/requirements.txt
+          python module-7f/02-observability/drift_detector.py
+
+      # Only when the repo had no baseline: download it from the run and commit it
+      - name: Keep a newly recorded baseline
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: drift-baseline
+          path: module-7f/02-observability/drift_baseline.json
+          if-no-files-found: ignore

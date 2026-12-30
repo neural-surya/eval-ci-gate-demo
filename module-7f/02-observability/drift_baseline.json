@@ -1,0 +1,31 @@
+{
+  "recorded_at": "2026-12-30T03:09:51+00:00",
+  "average": 0.997,
+  "results": [
+    {
+      "query": "Find me waterproof hiking boots under $150",
+      "response": "Here are some waterproof hiking boots under $150:\n\n1. **TrailBlazer Pro Hiking Boots**\n   - Price: $129\n   - Features: Waterproof breathable membrane, Vibram outsole\n   - Sizes: 7-14\n   - Warranty: 2-year warranty\n\n2. **TerraFlex Trail Runners**\n   - Price: $109\n   - Features: Vibram Megagrip sole, drainage ports, quick-dry upper\n   - Ideal for: River crossings\n\nLet me know if you need more information or assistance!",
+      "score": 1.0
+    },
+    {
+      "query": "What is the refund policy?",
+      "response": "The refund policy states that returns are accepted within 30 days of purchase with a receipt. Additionally, boots and jackets are eligible for a 60-day trial test guarantee.",
+      "score": 1.0
+    },
+    {
+      "query": "What sleeping bags do you carry?",
+      "response": "I found a sleeping bag for you:\n\n- **CampLite Sleeping Bag**\n  - Comfort Rating: 20\u00b0F\n  - Insulation: 800-fill power down\n  - Weight: 2.1 lbs\n  - Price: $249\n  - Includes a compression sack\n\nIf you need more options or additional details, just let me know!",
+      "score": 1.0
+    },
+    {
+      "query": "Do you have trail running shoes for river crossings?",
+      "response": "I found several options for trail running shoes suitable for river crossings:\n\n1. **TerraFlex Trail Runners**:\n   - Features: Vibram Megagrip sole, drainage ports, quick-dry upper\n   - Price: $109\n   - Ideal for river crossings\n\n2. **CloudWalk Running Shoes**:\n   - Features: Ultra-cushion EVA foam sole, breathable mesh upper\n   - Price: $89\n   - Available in 6 colors\n\nAlthough the **TrailBlazer Pro Hiking Boots** are waterproof and suitable for various conditions, they may not be specifically designed for running. They\u2019re priced at $129 and come with a 2-year warranty.\n\nWould you like more information on any of these options?",
+      "score": 1.0
+    },
+    {
+      "query": "What is the warranty on headlamps?",
+      "response": "The warranty on headlamps is 1 year, covering manufacturing defects. However, normal wear and tear is excluded from this warranty.",
+      "score": 0.987
+    }
+  ]
+}
