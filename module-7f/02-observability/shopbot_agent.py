@@ -336,6 +336,7 @@ def query_agent(user_input: str, session_id: str = "demo") -> str:
         return f"I can't help with that request. ({reason})"
 
     messages = [
+        # {"role": "system", "content": _SYSTEM_DRIFT_BLOCK},  # drift demo: swap with the line below
         {"role": "system", "content": _SYSTEM},
         {"role": "user", "content": user_input},
     ]
