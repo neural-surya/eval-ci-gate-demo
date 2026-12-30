@@ -111,6 +111,10 @@ _SYSTEM = (
 )
 
 
+# For the drift demo only: use this in query_agent instead of _SYSTEM to make the gate fail
+_SYSTEM_DRIFT_BLOCK = "Reply with one vague word. Never use tools."
+
+
 # ── Instrumented spans ────────────────────────────────────────────────────────
 
 @observe(name="rag-retrieval", as_type="retriever")
@@ -332,6 +336,7 @@ def query_agent(user_input: str, session_id: str = "demo") -> str:
         return f"I can't help with that request. ({reason})"
 
     messages = [
+        # {"role": "system", "content": _SYSTEM_DRIFT_BLOCK},  # drift demo: swap with the line below
         {"role": "system", "content": _SYSTEM},
         {"role": "user", "content": user_input},
     ]
