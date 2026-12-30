@@ -2,7 +2,7 @@
 
 You will copy this demo into your own repo, protect `main`, and watch CI allow or block a pull request.
 
-**You need:** `git`, a GitHub account, and the [GitHub CLI](https://cli.github.com) signed in (`gh auth login`). No API keys: the scores are read from JSON files.
+**You need:** `git`, a GitHub account, and the [GitHub CLI](https://cli.github.com) signed in (`gh auth login`). You also need OpenAI and Langfuse keys for the token budget step. The alpha and beta scores are read from JSON files.
 
 ## How the gate works
 
@@ -45,6 +45,20 @@ gh repo create my-gate-lab --public --source=. --remote=origin --push
 The repo is public because GitHub Free does not offer branch protection on private repos.
 
 If the push is rejected for missing `workflow` scope, run `gh auth refresh -s workflow`, then `git push -u origin main`.
+
+## Add your keys
+
+Every pull request sends 3 real ShopBot requests and fails if any uses more than 2,000 tokens. Each command asks you to paste the value:
+
+```bash
+gh secret set OPENAI_API_KEY
+gh secret set LANGFUSE_PUBLIC_KEY
+gh secret set LANGFUSE_SECRET_KEY
+# only if your Langfuse is not on the US cloud
+gh variable set LANGFUSE_BASE_URL --body "https://cloud.langfuse.com"
+```
+
+To see the budget block a merge, run `gh variable set MAX_TOKENS_PER_REQUEST --body 300`, then open a pull request. Afterwards run `gh variable delete MAX_TOKENS_PER_REQUEST`.
 
 ## Step 2: Protect `main`
 
